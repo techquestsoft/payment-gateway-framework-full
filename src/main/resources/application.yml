@@ -1,0 +1,61 @@
+# Application configuration (sample)
+# - server, r2dbc, redis and gateway settings
+# - Use 'mock-stripe' profile for a local WireMock stripe server
+
+server:
+  port: 8080
+
+spring:
+  r2dbc:
+    url: r2dbc:postgresql://localhost:5432/payments
+    username: payments
+    password: payments
+    pool:
+      initial-size: 5
+      max-size: 20
+  profiles:
+    active: mock-stripe
+
+  redis:
+    host: localhost
+    port: 6379
+gateways:
+  stripe:
+    base-url: http://localhost:9999
+    api-key: dummy_key
+
+  #stripe:
+   # base-url: https://api.stripe.com
+   # api-key: sk_test_xxx
+  paypal:
+    base-url: https://api.sandbox.paypal.com
+    client-id: your-paypal-client-id
+    client-secret: your-paypal-secret
+
+# resilience4j + management (kept as in your original file)
+resilience4j:
+  circuitbreaker:
+    instances:
+      stripe-gateway:
+        registerHealthIndicator: true
+        ringBufferSizeInClosedState: 10
+        ringBufferSizeInHalfOpenState: 3
+        waitDurationInOpenState: 10s
+        failureRateThreshold: 50
+      paypal-gateway:
+        registerHealthIndicator: true
+        ringBufferSizeInClosedState: 10
+        ringBufferSizeInHalfOpenState: 3
+        waitDurationInOpenState: 10s
+        failureRateThreshold: 50
+  retry:
+    instances:
+      gateway-retry:
+        maxAttempts: 3
+        waitDuration: 250ms
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus

@@ -1,0 +1,11 @@
+@'
+{
+  "gatewayId":"stripe",
+  "operation":"SALE",
+  "amount": 10.00,
+  "currency":"USD",
+  "paymentMethod": {"type":"card","last4":"4242"},
+  "idempotencyKey":"test-idem-1",
+  "async": false
+}
+'@ | Set-Content -Path payload.json -Encoding UTF8
